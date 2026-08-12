@@ -1,0 +1,177 @@
+html, body, .stApp
+{
+    background-color     : olive;
+    color                : white;
+    font-weight          : 800;
+}
+
+.stMain
+{
+    margin-left          : 0px;
+    padding-left         : 0px;
+
+}
+
+
+/*
+ in order to get the title at the top(ish) of the screen need to change:
+
+h1,
+.block-container,
+header[data-testid="stHeader"]
+
+*/
+h1 div
+{
+    margin-top           : 0;
+    padding-top          : 0;
+     color                : yellow;
+}
+
+h3 p
+{
+    color                : yellow;
+}
+
+/*streamlit classes*/
+
+/* adjust main section to fit page better */
+.block-container
+{
+    top                  : 0px; 
+    padding-top          : 0px;
+    padding-left         : 1rem;
+    padding-right        : 1rem;
+
+    /* gets rid of vertical scrollbar */
+    padding-bottom       : 0px;
+    margin-top           : -20px; 
+}
+
+header[data-testid="stHeader"] 
+{
+    display              : none;
+    padding-top          : 0px;
+    margin-top           : 0px;
+}
+
+[data-testid="stTab"] 
+{
+    color                : white
+    
+}
+
+[data-testid="stSidebar"]
+{
+    background-color     : olivedrab;
+    color                : white;
+    top                  : 0px; 
+  
+}
+
+/* set sidebar max width */
+[data-testid="stSidebar"] {
+    min-width            : 240px;
+    max-width            : 240px;
+}
+
+/*move title upwards set width*/
+[data-testid="stSidebar"] h1
+{
+    background-color     : olive;
+    color                : white;
+    top                  : 0px; 
+    margin-top           : -10px;
+    padding-left         : 10px;
+    padding-top          : 10px;
+    width                : 200px;
+}
+
+
+[data-testid="stRadio"] 
+{
+    color                : white;
+    background-color     : green ;
+    width                : 200px;
+    height               : 120px;
+    padding-left         : 20px;
+    padding-top          : 20px;
+    
+}
+
+[data-testid="stRadio"] p
+{
+    color                :yellow;
+    font-weight          : 800;
+    font-size            : medium;
+}
+
+/*colour of info message */
+.stAlert p  
+{
+    color                : rgb(187, 241, 248);
+    font-weight          : 800;
+    text-align           : center;
+}
+
+
+/* change alert message div size and text padding */    
+div[data-testid="stAlert"] > div
+{
+    margin-bottom        : 0px;
+    margin-top           : 0px;
+    margin-left          : 0px;
+    margin-right         : 0px;
+
+    padding-bottom       : 4px;
+    padding-top          : 4px;
+    padding-left         : 0px;
+    padding-right        : 0px;
+}
+
+[data-testid="stVerticalBlock"]
+{
+    border-color         : aliceblue;
+    border-width         : 2px;
+
+}
+
+/* individual tab */
+[data-testid="stTabs"] 
+{
+    margin-top           : 0px;
+    padding-top          : 0px;
+    line-height          : 0.5ch;
+    Color                : rgb(252, 248, 7); 
+    font-size            : large;
+}
+
+/* tab list  */
+[data-testid="stTab"] p
+{
+    margin-top           : 0px;
+    padding-top          : 0px;
+    line-height          : 0.5ch;
+    Color                : white; 
+    font-size            : medium;
+    font-weight          : 800;
+}
+
+/* Expander header */
+[data-testid="stExpander"] summary {
+    font-weight: 600;
+    height: 80px;
+    padding-top :0px;
+    padding-bottom: 0px;
+    margin-top: 0px;
+    margin-bottom: opx;
+}
+
+[data-testid="stExpander"] {
+    font-weight: 600;
+    height: 80px;
+    padding-top :0px;
+    padding-bottom: 0px;
+    margin-top: 0px;
+    margin-bottom: opx;
+}
