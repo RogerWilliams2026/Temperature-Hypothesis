@@ -12,7 +12,6 @@ import modETL_Library as modETL
 import nbformat
 from matplotlib.ticker import MultipleLocator
 
-
 #
 #  Created 28/07/2026 By Roger Williams
 #  
@@ -142,7 +141,7 @@ st.title("Temperature Hypothesis Test")
 st.subheader("Is It Summer Or A Heatwave?")
 
 #create page controls container
-conContainerMain = st.container(border=True, width="stretch", height=760)
+conContainerMain = st.container(border=True, width="stretch", key="conMain", height="stretch" ) #height=780
 
 #create sidebar
 st.sidebar.title("Analysis Options",width="content",anchor="left")
@@ -161,18 +160,18 @@ if radRadioButtons == "Overview":
    conContainerMain.write("This test came about after the Met office declared the first heatwave. Was it **really** a heatwave? The event lasted"
                           "for four days, then temperatures seemed to cool slightly (but not by much), then same happened again the next week.")
    conContainerMain.write("Hmmmm.. I thought is this a 'coincidence' that two heatwaves occur back-to-back or is it simply Summer?")
-   conContainerMain.write("")
+   conContainerMain.write(" ")
    conContainerMain.write("On the 'Hypothesis' page I dig deep into the data and attempt to answer this question!")
  
    
 else:
    conContainerMain.info("Hypothesis")  
    
-   #create tabl control which houses containers for the tab data (split into columns!)
+   #create tab control which houses containers for the tab data (split into columns!)
    tabTab1, tabTab2, tabTab3, tabTab4, tabTab5, tabTab6 = conContainerMain.tabs(["Basic Plots","Deeper Plots","Tests","4 Year Analysis","Data Tables","Conclusion"])
  
    #create sub container for plots for col 2 tab 1
-   conContainerMainSub1 = tabTab1.container(border=False,width="stretch",height=780)
+   conContainerMainSub1 = tabTab1.container(border=False,width="stretch",height=780, key="conTabs")
    #create columns for charts
    col1Tab1, col2Tab1 = conContainerMainSub1.columns(2, gap="xsmall")  
    
@@ -199,7 +198,7 @@ else:
    )
       
    #set axis labels   
-   fig.update_layout(xaxis_title="Date", yaxis_title="Average Temperature")  
+   fig.update_layout(xaxis_title="Date", yaxis_title="Average Temperature", template="plotly_dark")  
    #attempt to centre title 
    
    fig.update_layout(title_x = 0.13)  
@@ -232,7 +231,7 @@ else:
     )
    
    #set axis labels   
-   fig.update_layout(xaxis_title="Date", yaxis_title="Average Temperature")  
+   fig.update_layout(xaxis_title="Date", yaxis_title="Average Temperature", template="plotly_dark")  
    #attempt to centre title 
    fig.update_layout(title_x = 0.13) 
    col1Tab1.plotly_chart(fig, use_container_width=True)
@@ -291,7 +290,7 @@ else:
    )
 
    fig.update_xaxes(type="category")
-   fig.update_layout(xaxis_title="Day of Month", yaxis_title="Average Temperature") 
+   fig.update_layout(xaxis_title="Day of Month", yaxis_title="Average Temperature", template="plotly_dark") 
    col2Tab1.plotly_chart(fig, use_container_width=True)
 
 #******tab 2*******  
@@ -304,7 +303,7 @@ else:
    #create Q-Q plot
    fig, axis = plt.subplots(figsize=(14,11))
    #dfTemp = modGlobal.dfTemperature[ modGlobal.dfTemperature["date"] < pd.Timestamp("2026-06-16") ]
-   
+   plt.style.use("dark_background")
    stats.probplot(dfTemp["tavg"], dist="norm", plot=axis)
    #set title and font size
    axis.set_title("Q-Q Plot For Average Temperature June To August  For 2025")
@@ -314,6 +313,7 @@ else:
    #set axis ticks seems to be a fixed fraction of maximum value e.g. trial and error!
    axis.yaxis.set_minor_locator(MultipleLocator(0.5))
    axis.tick_params(axis='y', which='minor', length=4, width=1.2)
+   
    #show plot
    col1Tab2.pyplot(fig, use_container_width=True)
       
