@@ -94,6 +94,10 @@ dfTemp = pd.DataFrame()
 dfTemp2 = pd.DataFrame()
 fltSkew = 0.0
 fltKurtosis = 0.0
+intYear = 0
+intStartYear = 0
+intEndYear = 0
+intNum = 0
 
 # Function to load custom CSS
 def funcLoadCSS(fileName):
@@ -108,13 +112,19 @@ dictWhat = modETL.funcReadVisualisationFilesReturnDictionary()
 
 if dictWhat is None:
    quit;
-else:
-   modGlobal.dfTemperature = dictWhat["birminghamtemperature_2022to2026_JuneToAugust" + modGlobal.CNST_STR_FILENAME_APPEND_VISUALISATION + ".csv"]
- #  modGlobal.dfTemperature = dictWhat["birminghamtemperature_2022to2026_JuneToAugust" + modGlobal.CNST_STR_FILENAME_APPEND_VISUALISATION + ".csv"]
-   #transform date column to date
-   dictTransform["date"] = "pandasdatetime"
-   #transform!
-   modGlobal.dfTemperature = modETL.funcTransformValues(modGlobal.dfTemperature,dictTransform)
+
+modGlobal.dfTemperature = dictWhat["birminghamtemperature_2022to2026_JuneToAugust" + modGlobal.CNST_STR_FILENAME_APPEND_VISUALISATION + ".csv"] 
+#transform date column to date
+dictTransform["date"] = "pandasdatetime"
+#transform!
+modGlobal.dfTemperature = modETL.funcTransformValues(modGlobal.dfTemperature,dictTransform)
+#sprinkle a little feature engineering to make better plots
+modGlobal.dfTemperature["Year"] = modGlobal.dfTemperature["date"].dt.year
+modGlobal.dfTemperature["month_label"] = modGlobal.dfTemperature["date"].dt.strftime("%d") + " " + modGlobal.dfTemperature["date"].dt.month_name()  
+
+#get year min/max values
+intStartYear = modGlobal.dfTemperature["Year"].min()
+intEndYear = modGlobal.dfTemperature["Year"].max()
 
 #init streamlit dashboard 
 # Load the CSS file
@@ -168,280 +178,233 @@ else:
    conContainerMain.info("Hypothesis")  
    
    #create tab control which houses containers for the tab data (split into columns!)
-   tabTab1, tabTab2, tabTab3, tabTab4, tabTab5, tabTab6 = conContainerMain.tabs(["Basic Plots","Deeper Plots","Tests","4 Year Analysis","Data Tables","Conclusion"])
- 
-   #create sub container for plots for col 2 tab 1
-   conContainerMainSub1 = tabTab1.container(border=False,width="stretch",height=780, key="conTabs")
-   #create columns for charts
-   col1Tab1, col2Tab1 = conContainerMainSub1.columns(2, gap="xsmall")  
    
-   #configure column 1
-   col1Tab1.error("Average Temperature Values June To August  For 2025 and 2026")
-   
+   tabTab1, tabTab2, tabTab3, tabTab4, tabTab5, tabTab6 = conContainerMain.tabs([
+       f"Basic Plots {modGlobal.dfTemperature['Year'].min()}/{modGlobal.dfTemperature['Year'].max()}", 
+       f"Deeper Plots {modGlobal.dfTemperature['Year'].min()}/{modGlobal.dfTemperature['Year'].max()}", 
+       f"Tests {modGlobal.dfTemperature['Year'].min()}/{modGlobal.dfTemperature['Year'].max()}", 
+       "6 Year Analysis Plot","6 Year Data Tables","Conclusion"    
+   ])
+          
+      
    
 #******tab 1*******  
-     
-   #create plot
-   ##dfTemp = modGlobal.dfTemperature[ modGlobal.dfTemperature["date"] < pd.Timestamp("2026-06-16") ]
-  # st.write(modGlobal.dfTemperature["date"].dtype)
-
-   dfTemp = modGlobal.dfTemperature.loc[ modGlobal.dfTemperature["date"].between(pd.Timestamp("2025-06-01"), pd.Timestamp("2025-08-31")) ,["date","tmin","tmax","tavg"] ] 
-  
-   fig = px.area(
-      dfTemp,
-      x="date",
-      y="tavg",
-      markers=True,
-      height=280,
-      width=260,
-      title="Average Temperature Values June To August For 2025"
-   )
-      
-   #set axis labels   
-   fig.update_layout(xaxis_title="Date", yaxis_title="Average Temperature", template="plotly_dark")  
-   #attempt to centre title 
    
-   fig.update_layout(title_x = 0.13)  
-   col1Tab1.plotly_chart(fig, use_container_width=True)
-   
-   #create expander and populate with dataframe
-   expExpander1 = col1Tab1.expander("Show Data Table")
-   expExpander1.dataframe(dfTemp[["date","tmin","tmax","tavg"] ])
-   
-   #configure column 3
-   
-   #create sub container for col 2 tab 1
- #  conContainerMainSub2 = tabTab1.container(border=False,width="stretch",height=290)
+   #create sub container for plots for col 2 tab 1
+   conContainerMainSub1 = tabTab1.container(border=False,width="stretch",height=modGlobal.CNST_INT_CONTAINTER_HEIGHT, key="conTab1")
+   conContainerMainSub2 = conContainerMainSub1.container(border=True,width="stretch",height=40, key="conTab1Title")
+   conContainerMainSub3 = conContainerMainSub1.container(border=True,width="stretch",height=modGlobal.CNST_INT_INNER_CONTAINTER_HEIGHT)
    #create columns for charts
- #  col3Tab1, col4Tab1 = conContainerMainSub2.columns(2, gap="xsmall")  
+   col1Tab1, col2Tab1 = conContainerMainSub3.columns(2, gap="xsmall")   
+
+   #conContainerMainSub2.error("Average Temperature Values June To August For 6 Years!")
+    
+   #configure column 1
+   conContainerMainSub2.write("Average Temperature Values June To August For 6 Years!")
+   #create plot
+   dfTemp = modGlobal.dfTemperature.copy()
+   intYear = 0
+   intNum = 1
+
+   #print first 3 dataframes in each column 
+   for intYear in range(intStartYear,intEndYear +1):
+       #show data tables for each year in the data
+       dfTemp = modGlobal.dfTemperature.loc[ modGlobal.dfTemperature["date"].between(pd.Timestamp(f"{intYear}-06-01"), pd.Timestamp(f"{intYear} -08-31")) ,["date","tmin","tmax","tavg","Year"] ]            
+       #filter for intYear
+       dfTemp = dfTemp.loc[ dfTemp["date"].between(pd.Timestamp(f"{intYear}-06-01"), pd.Timestamp(f"{intYear}-08-31")) ,["date","tmin","tmax","tavg","Year"] ] 
+      
+       fig = px.area(
+             dfTemp,
+             x="date",
+             y="tavg",
+             markers=True,
+             height=280,
+             width=260,
+             title=f"Average Temperature Values June To August For {intYear}"
+          )      
  
-   
-   #create plot for 2026
-   #dfTemp2 = modGlobal.dfTemperature[ modGlobal.dfTemperature["date"] > pd.Timestamp("2025-07-31") ]
-   #dfTemp2 = modGlobal.dfTemperature.loc[ (modGlobal.dfTemperature["date"] >= pd.Timestamp("2026-06-01")) & (modGlobal.dfTemperature["date"] <= pd.Timestamp("2026-08-31")) ,["tavg"] ] 
-   dfTemp2 = modGlobal.dfTemperature.loc[ modGlobal.dfTemperature["date"].between(pd.Timestamp("2026-06-01"), pd.Timestamp("2026-08-31")) ,["date","tmin","tmax","tavg"] ] 
-   
-   fig = px.area(
-       dfTemp2,
-       x="date",
-       y="tavg",
-       markers=True,
-       height=280,
-       title="Average Temperature Values June To August  For 2026"
-    )
-   
-   #set axis labels   
-   fig.update_layout(xaxis_title="Date", yaxis_title="Average Temperature", template="plotly_dark")  
-   #attempt to centre title 
-   fig.update_layout(title_x = 0.13) 
-   col1Tab1.plotly_chart(fig, use_container_width=True)
-   
-   #create expander and populate with dataframe
-   expExpander1 = col1Tab1.expander("Show Data Table")
-   expExpander1.dataframe(dfTemp2[["date","tmin","tmax","tavg"] ])  
-   
+       #set axis labels   
+       fig.update_layout(xaxis_title="Date", yaxis_title="Average Temperature", template="plotly_dark")  
+ 
+       #attempt to centre title    
+       fig.update_layout(title_x = 0.13)  
+       
+       if intYear > intStartYear +2:
+          col2Tab1.plotly_chart(fig, use_container_width=True)
+          #create expander and populate with dataframe
+          expExpander1 = col2Tab1.expander("Show Data Table",key=f"expTab1-{intNum}")
+          expExpander1.dataframe(dfTemp[["date","tmin","tmax","tavg"] ])
+       else:
+          col1Tab1.plotly_chart(fig, use_container_width=True)
+          #create expander and populate with dataframe
+          expExpander1 = col1Tab1.expander("Show Data Table",key=f"expTab1-{intNum}")
+          expExpander1.dataframe(dfTemp[["date","tmin","tmax","tavg"] ])          
+          
+       intNum += 1
 
    #configure column 2
-   col2Tab1.error("Average Temperature Values June To August  For 2025 and 2026")
+   #col2Tab1.error("Average Temperature Values June To August  For 2025 and 2026")
 
-   #create combined plot for 2025 and 2026
-   dfTemp2 = pd.DataFrame( modGlobal.dfTemperature )
-   #sprinkle a little feature engineering to make better plots
-   dfTemp2["Year"] = dfTemp2["date"].dt.year
-   dfTemp2["month_label"] = dfTemp2["date"].dt.strftime("%d") + " " + dfTemp2["date"].dt.month_name() 
+   # #create combined plot for 2025 and 2026
+ 
 
-   fig = px.line(
-      dfTemp2,
-      x="month_label",
-      y="tavg",
-      color="Year",
-      markers=True,
-      height=280,
-      title="Average Temperature Values June To August  For 2025 and 2026"
-   )
-
-   fig.update_xaxes(type="category")
-   fig.update_layout(xaxis_title="Day of Month", yaxis_title="Average Temperature")
-   
-   col2Tab1.plotly_chart(fig, use_container_width=True)
-  
-   #configure column 4
-   # fig = px.box(
+   # fig = px.line(
    #    dfTemp2,
    #    x="month_label",
    #    y="tavg",
    #    color="Year",
-  
+   #    markers=True,
    #    height=280,
    #    title="Average Temperature Values June To August  For 2025 and 2026"
    # )
 
    # fig.update_xaxes(type="category")
-   # fig.update_layout(xaxis_title="Day of Month", yaxis_title="Average Temperature") 
-   # col4Tab1.plotly_chart(fig, use_container_width=True)
+   # fig.update_layout(xaxis_title="Day of Month", yaxis_title="Average Temperature")
+   
+   # col2Tab1.plotly_chart(fig, use_container_width=True)
+  
+  
+   # #move down 2 lines so chart in line woth 2nd chart in col 1!
+   # col2Tab1.write("  ")
+   # col2Tab1.write("  ")
+   # col2Tab1.write("  ")
 
-   fig = px.histogram(
-      dfTemp2,
-      x="month_label",
-      y="tavg",
-      color="Year",
-      height=280,
-      title="Average Temperature Values June To August  For 2025 and 2026", marginal="box"
-   )
+  
+  
+   # fig = px.histogram(
+   #    dfTemp2,
+   #    x="month_label",
+   #    y="tavg",
+   #    color="Year",
+   #    height=280,
+   #    title="Average Temperature Values June To August  For 2025 and 2026", marginal="box"
+   # )
 
-   fig.update_xaxes(type="category")
-   fig.update_layout(xaxis_title="Day of Month", yaxis_title="Average Temperature", template="plotly_dark") 
-   col2Tab1.plotly_chart(fig, use_container_width=True)
+   # fig.update_xaxes(type="category")
+   # fig.update_layout(xaxis_title="Day of Month", yaxis_title="Average Temperature", template="plotly_dark") 
+   # col2Tab1.plotly_chart(fig, use_container_width=True)
 
 #******tab 2*******  
 
    #create sub container for plots for col 1 tab 2
-   conContainerMainSub3 = tabTab2.container(border=False,width="stretch",height=630)
+   conContainerMainSub3 = tabTab2.container(border=False,width="stretch",height=modGlobal.CNST_INT_CONTAINTER_HEIGHT, key="conTab2")
+   conContainerMainSub4 = conContainerMainSub3.container(border=True,width="stretch", height=40, key="conTab2Title")
+   conContainerMainSub5 = conContainerMainSub3.container(border=True,width="stretch",height=modGlobal.CNST_INT_INNER_CONTAINTER_HEIGHT)
    #create columns for charts
-   col1Tab2, col2Tab2 = conContainerMainSub3.columns(2, gap="xsmall")  
-    
-   #create Q-Q plot
-   fig, axis = plt.subplots(figsize=(14,11))
-   #dfTemp = modGlobal.dfTemperature[ modGlobal.dfTemperature["date"] < pd.Timestamp("2026-06-16") ]
-   plt.style.use("dark_background")
-   stats.probplot(dfTemp["tavg"], dist="norm", plot=axis)
-   #set title and font size
-   axis.set_title("Q-Q Plot For Average Temperature June To August  For 2025")
-   axis.title.set_fontsize(20)
-   axis.set_xlabel(f"Q-Q Plot For Average Temperature 2025")
-   axis.set_ylabel("Theoretical Quantiles")
-   #set axis ticks seems to be a fixed fraction of maximum value e.g. trial and error!
-   axis.yaxis.set_minor_locator(MultipleLocator(0.5))
-   axis.tick_params(axis='y', which='minor', length=4, width=1.2)
+   col1Tab2, col2Tab2 = conContainerMainSub5.columns(2, gap="xsmall")  
+       
+   conContainerMainSub4.write(f"Q-Q Plots June To August For{modGlobal.dfTemperature['Year'].min()}/{modGlobal.dfTemperature['Year'].max()}") 
    
-   #show plot
-   col1Tab2.pyplot(fig, use_container_width=True)
-      
-    
-   #create shapiro wilk test
-   shapiro_stat, shapiro_probability = stats.shapiro(dfTemp["tavg"])
-   col1Tab2.write(f"Shapiro Wilk Test Probability: {shapiro_probability:.2f}")
-   col1Tab2.write("If < 0.05 (alpha) Hypothesis Zero NOT met")
-   col1Tab2.write("If > 0.05 (alpha) Hypothesis Zero MET")   
-      
+   
+   #print first 3 dataframes in each column 
+   for intYear in range(intStartYear,intEndYear +1):   
+       dfTemp = modGlobal.dfTemperature[ modGlobal.dfTemperature["Year"] == intYear ]
+       #create Q-Q plot
+       fig, axis = plt.subplots(figsize=(14,11))
+       plt.style.use("dark_background")
 
-     
-   #create Q-Q plot
-   fig, axis = plt.subplots(figsize=(14,11))
-   #dfTemp = modGlobal.dfTemperature[ modGlobal.dfTemperature["date"] > pd.Timestamp("2025-07-31") ]
-   
-   stats.probplot(dfTemp["tavg"], dist="norm", plot=axis)
-   #set title and font size
-   axis.set_title("Q-Q Plot For Average Temperature June To August  For 2026")
-   axis.title.set_fontsize(20)
-   axis.set_xlabel(f"Q-Q Plot For Average Temperature 2026")
-   axis.set_ylabel("Theoretical Quantiles")
-   #set axis ticks seems to be a fixed fraction of maximum value e.g. trial and error!
-   axis.yaxis.set_minor_locator(MultipleLocator(0.5))
-   axis.tick_params(axis='y', which='minor', length=4, width=1.2)
-   #show plot
-   col2Tab2.pyplot(fig, use_container_width=True)
-      
-    
-   #create shapiro wilk test
-   shapiro_stat, shapiro_probability = stats.shapiro(dfTemp["tavg"])
-   col2Tab2.write(f"Shapiro Wilk Test Probability: {shapiro_probability:.2f}")
-   col2Tab2.write("If < 0.05 (alpha) Hypothesis Zero NOT met")
-   col2Tab2.write("If > 0.05 (alpha) Hypothesis Zero MET")        
+       stats.probplot(dfTemp["tavg"], dist="norm", plot=axis)
+       #set title and font size
+       axis.set_title(f"Q-Q Plot For Average Temperature June To August For {intYear}")
+       axis.title.set_fontsize(20)
+       axis.set_xlabel(f"Q-Q Plot For Average Temperature {intYear}")
+       axis.set_ylabel("Theoretical Quantiles")
+       #set axis ticks seems to be a fixed fraction of maximum value e.g. trial and error!
+       axis.yaxis.set_minor_locator(MultipleLocator(0.5))
+       axis.tick_params(axis='y', which='minor', length=4, width=1.2)
+       
+       if intYear > intStartYear +2:
+          #show plot
+          col2Tab2.pyplot(fig, use_container_width=True)
+          #create shapiro wilk test
+          shapiro_stat, shapiro_probability = stats.shapiro(dfTemp["tavg"])
+          col2Tab2.write(f"Shapiro Wilk Test Probability: {shapiro_probability:.2f}")
+          col2Tab2.write("If < 0.05 (alpha) Hypothesis Zero NOT met")
+          col2Tab2.write("If > 0.05 (alpha) Hypothesis Zero MET") 
+       else:
+          #show plot
+          col1Tab2.pyplot(fig, use_container_width=True)
+          #create shapiro wilk test
+          shapiro_stat, shapiro_probability = stats.shapiro(dfTemp["tavg"])
+          col1Tab2.write(f"Shapiro Wilk Test Probability: {shapiro_probability:.2f}")
+          col1Tab2.write("If < 0.05 (alpha) Hypothesis Zero NOT met")
+          col1Tab2.write("If > 0.05 (alpha) Hypothesis Zero MET")             
    
    
  #******tab 3*******    
-   
-         
+            
    #create sub container in tab 3
-   conContainerMainSub4 = tabTab3.container(border=False,width="stretch",height=330)
+   conContainerMainSub6 = tabTab3.container(border=False,width="stretch",height=modGlobal.CNST_INT_CONTAINTER_HEIGHT, key="conTab3")
+   conContainerMainSub7 = conContainerMainSub6.container(border=True,width="stretch", height=40, key="conTab3Title")
+   conContainerMainSub8 = conContainerMainSub6.container(border=True,width="stretch",height=modGlobal.CNST_INT_INNER_CONTAINTER_HEIGHT)
    #create columns for charts
-   col1Tab3, col2Tab3 = conContainerMainSub4.columns(2, gap="xsmall")  
+   col1Tab3, col2Tab3 = conContainerMainSub8.columns(2, gap="xsmall")  
  
- 
-   dfTemp = modGlobal.dfTemperature.loc[ modGlobal.dfTemperature["date"].between(pd.Timestamp("2025-06-01"), pd.Timestamp("2025-08-31")) ,["tavg"] ] 
-#   dfTemp2 = dfTemp2.loc[ modGlobal.dfTemperature["date"] > pd.Timestamp("2026-05-31"),["tavg"] ] 
-   dfTemp2 = modGlobal.dfTemperature.loc[ modGlobal.dfTemperature["date"].between(pd.Timestamp("2026-06-01"), pd.Timestamp("2026-08-31")) ,["tavg"] ] 
-     
-   statUValue, statPValue = stats.ttest_ind(dfTemp, dfTemp2, equal_var=False)  
-     
-   col1Tab3.write("  ")
-   col1Tab3.write("Parametric T-Test Results For June To August  For 2025:")
-   col1Tab3.write("  ")
-   col1Tab3.write(f"Parametric Test P Value: {statPValue[0]:.2f}")
-   col1Tab3.write(f"Parametric Test U P Value: {statUValue[0]:.2f}")
+   conContainerMainSub7.write(f"Average Temperature Values June To August For{modGlobal.dfTemperature['Year'].min()}/{modGlobal.dfTemperature['Year'].max()}") 
+    
+   #configure column 1
 
-   col1Tab3.write("  ")
-   col1Tab3.write("Non Parametric Mann-Whitney Results For June To August  For 2025:")
-   col1Tab3.write("  ")  
-   statUValue, statPValue = stats.mannwhitneyu(dfTemp, dfTemp2, alternative="two-sided")
-   col1Tab3.write(f"Non Parametric Test P Value: {statPValue[0]:.2f}")
-   col1Tab3.write(f"Non Parametric Test U Value: {statUValue[0]:.2f}")
-   col1Tab3.write("  ")
-
-   #get skew
-   fltSkew = dfTemp["tavg"].skew()
-   #get kurtosis
-   fltKurtosis = dfTemp["tavg"].kurtosis()
-   
-   if fltSkew > 1:
-         col1Tab3.write(f"Skew: {fltSkew:.2f} - Highly Positively Skewed Kurtosis: {fltKurtosis:.2f}")
-   elif fltSkew < 0:    
-         col1Tab3.write(f"Skew: {fltSkew:.2f} - Highly Negatively Skewed Kurtosis: {fltKurtosis:.2f}")
-   else:
-         col1Tab3.write(f"Skew: {fltSkew:.2f} - Approximately Symmetrical Kurtosis: {fltKurtosis:.2f}")   
+   #print first 3 dataframes in each column 
+   for intYear in range(intStartYear,intEndYear +1):  
+       #compare inyear data with current year data
+       dfTemp = modGlobal.dfTemperature.loc[ modGlobal.dfTemperature["date"].between(pd.Timestamp(f"{intYear}-06-01"), pd.Timestamp(f"{intYear}-08-31")) ,["tavg"] ] 
+       dfTemp2 = modGlobal.dfTemperature.loc[ modGlobal.dfTemperature["date"].between(pd.Timestamp(f"{intEndYear}-06-01"), pd.Timestamp(f"{intEndYear}-08-31")) ,["tavg"] ] 
       
+       statUValue, statPValue = stats.ttest_ind(dfTemp, dfTemp2, equal_var=False)  
+
+       if intYear > intStartYear +2:  
+          col2Tab3.write("  ")
+          col2Tab3.markdown(f"### Parametric T-Test For June To August For {intYear}:")
+          col2Tab3.write(f"Parametric Test P Value: {statPValue[0]:.2f}")
+          col2Tab3.write(f"Parametric Test U P Value: {statUValue[0]:.2f}")
+          
+          col2Tab3.markdown(f"### Non Parametric T-Test For June To August For {intYear}:")
+          statUValue, statPValue = stats.mannwhitneyu(dfTemp, dfTemp2, alternative="two-sided")
+          col2Tab3.write(f"Non Parametric Test P Value: {statPValue[0]:.2f}")
+          col2Tab3.write(f"Non Parametric Test U Value: {statUValue[0]:.2f}")
+
+          #get skew
+          fltSkew = dfTemp["tavg"].skew()
+          #get kurtosis
+          fltKurtosis = dfTemp["tavg"].kurtosis()
+         
+          col2Tab3.markdown("### Skew and Kurtosis:")
+          
+          if fltSkew > 1:
+                col2Tab3.write(f"Skew: {fltSkew:.2f} - Highly Positively Skewed Kurtosis: {fltKurtosis:.2f}")
+          elif fltSkew < 0:    
+                col2Tab3.write(f"Skew: {fltSkew:.2f} - Highly Negatively Skewed Kurtosis: {fltKurtosis:.2f}")
+          else:
+                col2Tab3.write(f"Skew: {fltSkew:.2f} - Approximately Symmetrical Kurtosis: {fltKurtosis:.2f}")             
+       else:
+           col1Tab3.write("  ")
+           col1Tab3.markdown(f"### Parametric T-Test For June To August For {intYear}:")
+           col1Tab3.write(f"Parametric Test P Value: {statPValue[0]:.2f}")
+           col1Tab3.write(f"Parametric Test U P Value: {statUValue[0]:.2f}")
            
-   col1Tab3.write("  ")    
-  
-   # statUValue, statPValue = stats.mannwhitneyu(dfTemp2, dfTemp2, alternative="two-sided")
-   statUValue, statPValue = stats.ttest_ind(dfTemp2, dfTemp, equal_var=False) 
-   col2Tab3.write("  ")
-   col2Tab3.write("Parametric T-Test Results For June To August  For 2026:")
-   col2Tab3.write("  ")
-   col2Tab3.write(f"Parametric Test P Value: {statPValue[0]:.2f}")
-   col2Tab3.write(f"Parametric Test U Value: {statUValue[0]:.2f}")   
-
-   col2Tab3.write("  ")
-   col2Tab3.write("Non Parametric Mann-Whitney Results For June To August  For 2026:")
-   col2Tab3.write("  ")  
-   statUValue, statPValue = stats.mannwhitneyu(dfTemp2, dfTemp, alternative="two-sided")
-   col2Tab3.write(f"Non Parametric Test P Value: {statPValue[0]:.2f}")
-   col2Tab3.write(f"Non Parametric Test U Value: {statUValue[0]:.2f}")
-   col2Tab3.write("  ")    
-   #get skew
-   fltSkew = dfTemp2["tavg"].skew()
-   #get kurtosis
-   fltKurtosis = dfTemp["tavg"].kurtosis()
-   
-   if fltSkew > 1:
-         col2Tab3.write(f"Skew: {fltSkew:.2f} - Highly Positively Skewed Kurtosis: {fltKurtosis:.2f}")
-   elif fltSkew < 0:    
-         col2Tab3.write(f"Skew: {fltSkew:.2f} - Highly Negatively Skewed Kurtosis: {fltKurtosis:.2f}")
-   else:
-         col2Tab3.write(f"Skew: {fltSkew:.2f} - Approximately Symmetrical Kurtosis: {fltKurtosis:.2f}")   
-      
-   
-   col2Tab3.write("  ")  
- 
-   #create sub container for tab 3
-   conContainerMainSub5 = tabTab3.container(border=False,width="stretch",height=330)
-   #create columns for charts
-   col3Tab3, col4Tab3 = conContainerMainSub5.columns(2, gap="xsmall")  
- 
-   
-   #create sub container for  tab 3
-   conContainerMainSub6 = tabTab3.container(border=False,width="stretch",height=330)
-   #create columns for charts
-   col5Tab3, col6Tab3 = conContainerMainSub6.columns(2, gap="xsmall")  
- 
-       
-       
-       
+           col1Tab3.markdown(f"### Non Parametric T-Test For June To August For {intYear}:")
+    
+           statUValue, statPValue = stats.mannwhitneyu(dfTemp, dfTemp2, alternative="two-sided")
+           col1Tab3.write(f"Non Parametric Test P Value: {statPValue[0]:.2f}")
+           col1Tab3.write(f"Non Parametric Test U Value: {statUValue[0]:.2f}")
+        
+           #get skew
+           fltSkew = dfTemp["tavg"].skew()
+           #get kurtosis
+           fltKurtosis = dfTemp["tavg"].kurtosis()
+           col1Tab3.markdown("### Skew and Kurtosis:")
+         
+           if fltSkew > 1:
+                 col1Tab3.write(f"Skew: {fltSkew:.2f} - Highly Positively Skewed Kurtosis: {fltKurtosis:.2f}")
+           elif fltSkew < 0:    
+                 col1Tab3.write(f"Skew: {fltSkew:.2f} - Highly Negatively Skewed Kurtosis: {fltKurtosis:.2f}")
+           else:
+                 col1Tab3.write(f"Skew: {fltSkew:.2f} - Approximately Symmetrical Kurtosis: {fltKurtosis:.2f}")           
+          
  #******tab 4*******  
  
    #create sub container for tab 4
-   conContainerMainSub7 = tabTab4.container(border=False,width="stretch",height=630)
+   conContainerMainSub4 = tabTab4.container(border=False,width="stretch",height=modGlobal.CNST_INT_CONTAINTER_HEIGHT)
    # #create columns for charts
   # col1Tab4, col2Tab4 = conContainerMainSub6.columns(2, gap="xsmall")  
   
@@ -451,20 +414,13 @@ else:
    #sprinkle some feature engineering     
    dfTemp["Year"] = dfTemp["date"].dt.year.astype(int)
    dfTemp["month_label"] = dfTemp["date"].dt.strftime("%d") + " " + dfTemp["date"].dt.month_name() 
-   #dfTemp2["year"] = dfTemp2["date"].dt.year.astype(int)
 
-#dfTemp = dfTemp.loc[ ( dfTemp["date"].between(pd.Timestamp("2022-06-01"), pd.Timestamp("2026-07-31")) )  ),["tavg","date","year"]
    #select columns for plot
    dfTemp = dfTemp[ ["tavg","month_label","Year","date"] ]
-   #dfTemp2 = dfTemp.loc[ dfTemp["date"] > pd.Timestamp("2026-05-31"),["tavg","date","year"] ] 
-
-
-   #filter for box plots     
-#   fig = px.box(dfTemp, x="tavg", y= "date", facet_col="year", title="Outliers June/July 2025")   
-  # fig = px.scatter_3d(dfTemp, x="month_label", y= "tavg",  title="Outliers June/July 2025")   
-
-   sldSelectedYear = conContainerMainSub7.slider(
-      "Select Year",
+    
+   #create slider so user can set year range manually
+   sldSelectedYear = conContainerMainSub4.slider(
+      f"Select Year Range (From {dfTemp['Year'].min()} To {dfTemp['Year'].max()})",
       min_value=dfTemp["Year"].min(),
       max_value=dfTemp["Year"].max(),
       value=dfTemp["Year"].max(),
@@ -489,23 +445,26 @@ else:
    fig.update_layout(xaxis_title="Day of Month", yaxis_title="Average Temperature")
 
 
-   # col1Tab4.plotly_chart(fig, use_container_width=True)
-   conContainerMainSub7.plotly_chart(fig, use_container_width=True, width="stretch")
+   conContainerMainSub4.plotly_chart(fig, use_container_width=True, width="stretch", height="stretch")
  
-
        
  #******tab 5*******   
  
    #create sub container for tab 5
-   conContainerMainSub8 = tabTab5.container(border=False,width="stretch",height=630)
-    # #create columns for charts
+   conContainerMainSub8 = tabTab5.container(border=False,width="stretch",height=modGlobal.CNST_INT_CONTAINTER_HEIGHT)
+    # #create columns for datatables
    col1Tab5, col2Tab5 = conContainerMainSub8.columns(2, gap="xsmall")  
    
-   #show data tables for each year in the data
-   dfTemp = modGlobal.dfTemperature.loc[ modGlobal.dfTemperature["date"].between(pd.Timestamp("2022-06-01"), pd.Timestamp("2022-08-31")) ,["date","tmin","tmax","tavg"] ] 
-   col1Tab5.dataframe(dfTemp,height=380)
-   
-   #show data tables for each year in the data
-   dfTemp2 = modGlobal.dfTemperature.loc[ modGlobal.dfTemperature["date"].between(pd.Timestamp("2023-06-01"), pd.Timestamp("2023-08-31")) ,["date","tmin","tmax","tavg"] ] 
-   col1Tab5.dataframe(dfTemp2,height=380)
-   
+   #print first 3 dataframes in each column 
+   for intYear in range(dfTemp["Year"].min(),dfTemp["Year"].max() + 1):
+       #show data tables for each year in the data
+       dfTemp2 = modGlobal.dfTemperature.loc[ modGlobal.dfTemperature["date"].between(pd.Timestamp(f"{intYear}-06-01"), pd.Timestamp(f"{intYear} -08-31")) ,["date","tmin","tmax","tavg"] ] 
+       
+       if intYear in range(dfTemp["Year"].min() +3, dfTemp["Year"].max() +1):
+          col2Tab5.write(f"Data Tables For June To August For {intYear}")
+          col2Tab5.dataframe(dfTemp2,height=300)
+       else:
+          col1Tab5.write(f"Data Tables For June To August For {intYear}")
+          col1Tab5.dataframe(dfTemp2,height=300)
+       #column 2
+

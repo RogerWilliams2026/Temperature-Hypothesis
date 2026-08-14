@@ -1,7 +1,7 @@
 html,
 body,
 .stApp {
-  background-color: olive;
+  background-color: rgb(39, 36, 72);
   color: white;
   font-weight: 800;
 }
@@ -13,20 +13,17 @@ body,
 
 /*
  in order to get the title at the top(ish) of the screen need to change:
-
-h1,
-.block-container,
-header[data-testid="stHeader"]
-
 */
-h1 div {
-  margin-top: 0;
-  padding-top: 0;
+
+/* change title colour */
+.appview-container h1 {
   color: yellow;
+  padding-top: 0px;
 }
 
-h3 p {
-  color: yellow;
+/* change h3 colour */
+.appview-container h3 {
+  color: rgb(234, 234, 175);
 }
 
 /*streamlit classes*/
@@ -49,12 +46,12 @@ header[data-testid="stHeader"] {
   margin-top: 0px;
 }
 
-[data-testid="stTab"] {
+/* [data-testid="stTab"] {
   color: white;
-}
+} */
 
 [data-testid="stSidebar"] {
-  background-color: olivedrab;
+  background-color: rgb(48, 45, 85);
   color: white;
   top: 0px;
 }
@@ -67,7 +64,7 @@ header[data-testid="stHeader"] {
 
 /*move title upwards set width*/
 [data-testid="stSidebar"] h1 {
-  background-color: olive;
+  background-color: rgb(56, 53, 93);
   color: white;
   top: 0px;
   margin-top: -10px;
@@ -75,7 +72,7 @@ header[data-testid="stHeader"] {
   padding-top: 10px;
   width: 200px;
 }
-
+/* 
 [data-testid="stRadio"] {
   color: white;
   background-color: green;
@@ -105,38 +102,46 @@ div[data-testid="stAlert"] > div {
   margin-left: 0px;
   margin-right: 0px;
 
-  padding-bottom: 4px;
-  padding-top: 4px;
+  padding-bottom: 0px;
+  padding-top: 0px;
   padding-left: 0px;
   padding-right: 0px;
 }
 
-[data-testid="stVerticalBlock"] {
+/* [data-testid="stVerticalBlock"] {
   border-color: aliceblue;
   border-width: 2px;
 }
 
 /* individual tab */
-[data-testid="stTabs"] {
+/* [data-testid="stTabs"] {
   margin-top: 0px;
   padding-top: 0px;
   line-height: 0.5ch;
   color: rgb(252, 248, 7);
   font-size: large;
-}
+} */
 
 /* tab list  */
-[data-testid="stTab"] p {
+[data-testid="stTab"] {
   margin-top: 0px;
+
   padding-top: 0px;
+  padding-left: 10px;
+  padding-right: 10px;
   line-height: 0.5ch;
   color: white;
-  font-size: medium;
+  background-color: green;
+}
+
+[data-testid="stTab"] p {
+  color: white;
   font-weight: 800;
+  font-size: medium;
 }
 
 /* Expander header */
-[data-testid="stExpander"] summary {
+/* [data-testid="stExpander"] summary {
   font-weight: 600;
   height: 80px;
   padding-top: 0px;
@@ -152,4 +157,123 @@ div[data-testid="stAlert"] > div {
   padding-bottom: 0px;
   margin-top: 0px;
   margin-bottom: opx;
+} */
+
+/* container - tab 1 */
+.st-key-conTab1 p {
+  padding-top: 0px;
+
+  /* line-height: 0.8ch; */
+}
+
+.st-key-conTab1Title {
+  background-color: rgb(113, 154, 51);
+
+  padding-top: 2px;
+  padding-bottom: 4px;
+  margin-top: 4px;
+}
+
+.st-key-conTab1Title p {
+  text-align: center;
+  color: white;
+  font-weight: 800;
+  font-size: larger;
+}
+
+/* container - tab 2 */
+
+.st-key-conTab2Title {
+  background-color: rgb(113, 154, 51);
+
+  padding-top: 12px;
+  padding-bottom: 4px;
+  margin-top: 4px;
+}
+
+.st-key-conTab2Title p {
+  text-align: center;
+  color: white;
+  font-weight: 800;
+  font-size: larger;
+}
+
+.st-key-conTab2 p {
+  padding-top: 0px;
+
+  line-height: 0.8ch;
+}
+
+/* container - tab 3 */
+
+.st-key-conTab3Title {
+  background-color: rgb(113, 154, 51);
+
+  padding-top: 2px;
+  padding-bottom: 4px;
+  margin-top: 4px;
+}
+
+.st-key-conTab3Title p {
+  text-align: center;
+  color: white;
+  font-weight: 800;
+  font-size: larger;
+}
+/* need slightly smaller h3 size in tab 3 */
+.st-key-conTab3 h3 {
+  font-size: 1.5rem;
+}
+
+/* need slightly smaller h4 size in tab 3 */
+.st-key-conTab3 h4 {
+  font-size: 1.2rem;
+}
+
+/* expander stab 2 */
+
+/* .st-key-expTab1-1 div {
+  padding-top: 6px;
+  padding-bottom: 0px;
+  margin-top: 0px;
+  margin-bottom: 0px;
+
+  height: 30px;
+} */
+
+/* format expanders for tab 1 */
+.st-key-expTab1-1,
+.st-key-expTab1-2,
+.st-key-expTab1-3,
+.st-key-expTab1-4,
+.st-key-expTab1-5,
+.st-key-expTab1-6 p {
+  padding-top: 0px;
+  padding-bottom: 0px;
+  margin-top: 0px;
+  margin-bottom: 0px;
+
+  color: rgb(0, 235, 0);
+  animation-name: aniExpandersText;
+  animation-duration: 2s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+@keyframes aniExpandersText {
+  0% {
+    color: rgb(0, 235, 0);
+  }
+  35% {
+    color: rgb(26, 238, 26);
+  }
+  50% {
+    color: rgb(120, 243, 120);
+  }
+  75% {
+    color: rgb(59, 246, 59);
+  }
+  95% {
+    color: rgb(55, 255, 55);
+  }
 }
