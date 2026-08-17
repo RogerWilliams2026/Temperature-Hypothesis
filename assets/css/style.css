@@ -277,3 +277,7 @@ div[data-testid="stAlert"] > div {
     color: rgb(55, 255, 55);
   }
 }
+
+.simpletable p {
+  color: rgb(255, 255, 255);
+}
