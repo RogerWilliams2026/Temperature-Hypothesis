@@ -1,0 +1,7 @@
+# Streamlit Configuration for Temperature
+[theme]
+base="dark"
+#primaryColor="#000000" #"#302D55"
+#secondaryBackgroundColor = "#000000"
+backgroundColor="#272448"
+textColor="#FFFFFF"

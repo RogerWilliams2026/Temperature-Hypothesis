@@ -43,7 +43,7 @@ dictWhat = dict()
 
 #load data into global DataFrame.  
 #modGlobal.dfTemperature = modETL.funcReadFileReturnDataFrame("birminghamtemperature_2022to2026_JuneToAugust.csv")
-modGlobal.dfTemperature = modETL.funcReadFileReturnDataFrame("birminghamtemperature_01012000_15082026_edited.csv")
+modGlobal.dfTemperature = modETL.funcReadFileReturnDataFrame("birminghamtemperature_01012015_31082026.csv")
 #save as working csv file
 modETL.funcSaveDataFrameToWorkingFile(modGlobal.dfTemperature)
 
@@ -53,9 +53,10 @@ modGlobal.dfTemperature = modETL.funcRemoveTimeFromDateString(modGlobal.dfTemper
 #transform columns - first define new datatypes
 dictWhat["date"] = "pandasdatetime"
 dictWhat["tavg"] = "float64"
-dictWhat["pres"] = "float64"
 dictWhat["tmax"] = "int64"
 dictWhat["tmin"] = "int64"
+
+modGlobal.dfTemperature.info()
 
 #transform!
 modGlobal.dfTemperature = modETL.funcTransformValues(modGlobal.dfTemperature,dictWhat)

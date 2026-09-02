@@ -40,6 +40,7 @@ import numpy as np
 radRadioButtons = None
 
 conContainerMain = None
+conContainerMainSub0 = None
 conContainerMainSub1 = None
 conContainerMainSub2 = None
 conContainerMainSub3 = None
@@ -146,7 +147,7 @@ dictWhat = modETL.funcReadVisualisationFilesReturnDictionary()
 if dictWhat is None:
    quit;
 
-modGlobal.dfTemperature = dictWhat["birminghamtemperature_01012000_15082026" + modGlobal.CNST_STR_FILENAME_APPEND_VISUALISATION + ".csv"] 
+modGlobal.dfTemperature = dictWhat["birminghamtemperature_01012015_31082026" + modGlobal.CNST_STR_FILENAME_APPEND_VISUALISATION + ".csv"] 
 #transform date column to date
 dictTransform["date"] = "pandasdatetime"
 #transform!
@@ -194,17 +195,18 @@ radRadioButtons = st.sidebar.radio("Select:", ["Overview", "Hypothesis"])
 
 #populate container with page controls
 if radRadioButtons == "Overview":
-   conContainerMain.info("Overview")  
-   # conContainerMain.markdown("<div style='background-color:#222; color:#00FF00; padding:10px; border-radius:5px;'>"
+   conContainerMainSub0 = conContainerMain.container(border=True,width="stretch",height=modGlobal.CNST_INT_INNER_CONTAINTER_HEIGHT)
+   conContainerMainSub0.info("Overview")  
+   # conContainerMain.markdown("<div style='background-color:#222; color:#00FF00; padding:10px; border-radius:5px;'>"   
    #  "This is green text on a dark background"
    #  "</div>",
    #  unsafe_allow_html=True)
-   conContainerMain.markdown("### What Validates This Test?")
-   conContainerMain.write("This test came about after the Met office declared the first heatwave. Was it **really** a heatwave? The event lasted"
+   conContainerMainSub0.markdown("### What Validates This Test?")
+   conContainerMainSub0.write("This test came about after the Met office declared the first heatwave. Was it **really** a heatwave? The event lasted"
                           "for four days, then temperatures seemed to cool slightly (but not by much), then same happened again the next week.")
-   conContainerMain.write("Hmmmm.. I thought is this a 'coincidence' that two heatwaves occur back-to-back or is it simply Summer?")
-   conContainerMain.write(" ")
-   conContainerMain.write("On the 'Hypothesis' page I dig deep into the data and attempt to answer this question!")
+   conContainerMainSub0.write("Hmmmm.. I thought is this a 'coincidence' that two heatwaves occur back-to-back or is it simply Summer?")
+   conContainerMainSub0.write(" ")
+   conContainerMainSub0.write("On the 'Hypothesis' page I dig deep into the data and attempt to answer this question!")
  
    
 else:
@@ -349,7 +351,7 @@ else:
    #create columns for charts
    col1Tab3, col2Tab3 = conContainerMainSub8.columns(2, gap="xsmall")  
        
-   conContainerMainSub4.write(f"Q-Q Plots June To August For{intYear -4}/{modGlobal.dfTemperature['Year'].max()}") 
+   conContainerMainSub7.write(f"Q-Q Plots June To August For{intYear -4}/{modGlobal.dfTemperature['Year'].max()}") 
    
    
    #print first 3 dataframes in each column 
@@ -412,7 +414,7 @@ else:
           col2Tab4.write("  ")
           col2Tab4.markdown(f"### Parametric T-Test For June To August For {intYear}:")
           col2Tab4.write(f"Parametric Test P Value: {statPValue[0]:.2f}")
-          col2Tab4.write(f"Parametric Test U P Value: {statUValue[0]:.2f}")
+          col2Tab4.write(f"Parametric Test U Value: {statUValue[0]:.2f}")
           
           col2Tab4.markdown(f"### Non Parametric T-Test For June To August For {intYear}:")
           statUValue, statPValue = stats.mannwhitneyu(dfTemp, dfTemp2, alternative="two-sided")
@@ -436,7 +438,7 @@ else:
            col1Tab4.write("  ")
            col1Tab4.markdown(f"### Parametric T-Test For June To August For {intYear}:")
            col1Tab4.write(f"Parametric Test P Value: {statPValue[0]:.2f}")
-           col1Tab4.write(f"Parametric Test U P Value: {statUValue[0]:.2f}")
+           col1Tab4.write(f"Parametric Test U Value: {statUValue[0]:.2f}")
            
            col1Tab4.markdown(f"### Non Parametric T-Test For June To August For {intYear}:")
     
@@ -460,12 +462,8 @@ else:
  #******tab 5*******  
  
    #create sub container for tab 4
-   conContainerMainSub12 = tabTab5.container(border=False,width="stretch",height=modGlobal.CNST_INT_CONTAINTER_HEIGHT)
-   # #create columns for charts
-  # col1Tab4, col2Tab4 = conContainerMainSub6.columns(2, gap="xsmall")  
-  
+   conContainerMainSub12 = tabTab5.container(border=False,width="stretch",height=modGlobal.CNST_INT_CONTAINTER_HEIGHT) 
    dfTemp = modGlobal.dfTemperature.copy()
-   #dfTemp2 = modGlobal.dfTemperature.copy()
        
    #sprinkle some feature engineering     
    dfTemp["Year"] = dfTemp["date"].dt.year.astype(int)
@@ -474,9 +472,17 @@ else:
    #select columns for plot
    dfTemp = dfTemp[ ["tavg","month_label","Year","date"] ]
     
-   #create slider so user can set year range manually
-   sldSelectedYear = conContainerMainSub12.slider(
-      f"Select Year Range (From {intEndYear -4} To {dfTemp['Year'].max()})",
+   #create sliders so user can set year range manually
+   sldSelectedYearStart = conContainerMainSub12.slider(
+      f"Select Start Of Year Range (From {intStartYear} To {dfTemp['Year'].max() -1})",
+      min_value=dfTemp["Year"].min(),
+      max_value=dfTemp["Year"].max(),
+      value=dfTemp["Year"].min(),
+      step=1
+   )
+   
+   sldSelectedYearEnd = conContainerMainSub12.slider(
+      f"Select End Of Year Range (From {intStartYear +1} To {dfTemp['Year'].max()})",
       min_value=dfTemp["Year"].min(),
       max_value=dfTemp["Year"].max(),
       value=dfTemp["Year"].max(),
@@ -484,7 +490,7 @@ else:
    )
 
    # Filter data based on slider
-   dfTemp_FilteredByYear = dfTemp[ dfTemp["Year"].between(dfTemp["Year"].max() - 4, sldSelectedYear) ]
+   dfTemp_FilteredByYear = dfTemp[ dfTemp["Year"].between(sldSelectedYearStart, sldSelectedYearEnd) ]
  
    fig = px.scatter_3d(
       dfTemp_FilteredByYear,
@@ -494,7 +500,7 @@ else:
       color="Year",
      # markers=True,
       height=580,
-      title=f"Average Temperature Values June and July For 2022 To {sldSelectedYear}" 
+      title=f"Average Temperature Values June and July For {sldSelectedYearStart} To {sldSelectedYearEnd}" 
    )
 
    fig.update_xaxes(type="category")
@@ -508,7 +514,7 @@ else:
    plt.style.use("dark_background")
 
    conContainerMainSub12.plotly_chart(fig, use_container_width=True, width="stretch", height="stretch")
- 
+
        
  #******tab 6*******   
  
@@ -540,29 +546,32 @@ else:
    
  #linear regression
  
+   #init test dataframe
    dfTemp = modGlobal.dfTemperature.copy()
-   #refression does not handle dates so need to split the date into day and month as new features
+   
+   #regression does not handle dates so need to split the date into day and month as new features
    dfTemp["day"] = dfTemp["date"].dt.day
    dfTemp["month"] = dfTemp["date"].dt.month
 
-   #filter the dataframe to use only june to august
-   dfTemp = dfTemp[dfTemp["month"].between(6,8)]
-
-
+   #init validation dataframe
+   dfTemp2 = dfTemp.copy()
+   dfTemp2 = dfTemp2[dfTemp2["Year"] > 2024]
+  
    features = ['tmin', 'tmax','day','month','Year']
 
-   train = dfTemp[dfTemp["Year"] <= 2025] # & dfTemp["month"].between(6,8)]
-   test = dfTemp[dfTemp ["Year"] > 2025] # & dfTemp["month"].between(6,8)]
+   train = dfTemp[dfTemp["Year"] < 2024]
+   test = dfTemp[dfTemp["Year"].between(2024,2026)] 
 
    X_train = train[features]
    y_train = train["tavg"]
 
    X_test = test[features]
-   y_test = test["tavg"]
+   y_test = test["tavg"] 
 
    model = LinearRegression()
    model.fit(X_train, y_train)
 
+   #get model predictions
    predictions = model.predict(X_test)
 
 
@@ -573,53 +582,232 @@ else:
    conContainerMainSub14.write(f"RMSE: {rmse}")
    conContainerMainSub14.write(f"MAE: {mae}")
 
-   conContainerMainSub14.write(predictions)
+
+
+
+
+   #create new DataFrame to put predictions in   
+   df2026 = pd.DataFrame()
+   #load tavg predictions into DataFrame
+   df2026["tavg"] = predictions
+   
+   #init dfTemp2
+   dfTemp2 = modGlobal.dfTemperature.copy()
+   #filter for 2026
+   dfTemp2 = dfTemp2[dfTemp2["Year"] == 2026]
+      
+   #sprinkle some feature engineering
+   dfTemp2["day"] = dfTemp2["date"].dt.day
+   dfTemp2["month"] = dfTemp2["date"].dt.month
+   
+      
+   #get DataFrame and filter for dates for 2024 - 2026
+   dfTemp = modGlobal.dfTemperature.copy()
+   dfTemp = dfTemp[dfTemp["Year"].between(2024,2026)]
+ 
+   #populate the dataframe with the date and year values for the predictions     
+   df2026["Year"] = dfTemp["Year"].values   
+   df2026["date"] = dfTemp["date"].values   
+      
+
+   #filter df20206 for JUST 2026
+   df2026 = df2026[df2026["Year"] == 2026]
+      
+    
+   #show comparison plots
+   fig = px.line(
+      df2026,
+      x="date",
+      y="tavg",
+      title="Predicted Temperatures For 2026"
+   )
+
+   conContainerMainSub14.plotly_chart(fig, use_container_width=True)
+
+   fig = px.line(
+      dfTemp2,
+      x="date",
+      y="tavg",
+      title="Actual Temperatures For 2026"
+   )
+
+   conContainerMainSub14.plotly_chart(fig, use_container_width=True)
+
+   
+   
+   
+   
+   
+   #now generate 2027 data
+   dfTemp = modGlobal.dfTemperature.copy()
+   
+   #sprinkle some feature engineering
+   dfTemp["day"] = dfTemp["date"].dt.day
+   dfTemp["month"] = dfTemp["date"].dt.month    
+    
+   dates_2027 = pd.date_range(
+    start="2027-06-01",
+    end="2027-08-31",
+    freq="D"
+)
+
+   df2027 = pd.DataFrame({
+      "date": dates_2027
+   })
+
+   #populate the dataframe with the day, month and year values for the predictions     
+   df2027["day"] = df2027["date"].dt.day
+   df2027["month"] = df2027["date"].dt.month
+   df2027["Year"] = 2027
+
+
+   features = ['day', 'month', 'Year']
+
+   train = dfTemp[dfTemp["Year"] <= 2026]
+
+   X_train = train[features]
+   y_train = train["tavg"]
+
+   model = LinearRegression()
+   model.fit(X_train, y_train)
+
+   dates_2027 = pd.date_range(
+      start="2027-06-01",
+      end="2027-08-31",
+      freq="D"
+   )
+
+   df2027 = pd.DataFrame({
+      "date": dates_2027
+   })
+
+   df2027["day"] = df2027["date"].dt.day
+   df2027["month"] = df2027["date"].dt.month
+   df2027["Year"] = 2027
+
+   X_2027 = df2027[features]
+
+   #get prediction for 2027
+   df2027["tavg"] = model.predict(X_2027)
+
+
+   #populate DataFrame with date values for 20206
+   dfTemp = modGlobal.dfTemperature.copy()
+   #filter for 2026
+   dfTemp = dfTemp[dfTemp["Year"] == 2026]
+   
+   df2026["date"] = dfTemp["date"].values 
+
+   #show comparison plots
+   fig = px.line(
+      df2027,
+      x="date",
+      y="tavg",
+      title="Predicted Temperatures For 2027"
+   )
+
+
+   conContainerMainSub14.plotly_chart(fig, use_container_width=True)
+
+   # conContainerMainSub14.write("Predictions DataFrame")
+   #conContainerMainSub14.write(type(df2027))
+   # conContainerMainSub14.write("Validation DataFrame")
+   # conContainerMainSub14.dataframe(dfTemp2)
+      
+   
+   # dfTemp = modGlobal.dfTemperature.loc[ modGlobal.dfTemperature["Year"] .isin([intYear, intEndYear]),
+   #                                     ["date","tmin","tmax","tavg","Year","month_label"] ]            
+
+   # fig = px.line(
+   #    dfTemp,
+   #    x="month_label",
+   #    y="tavg",
+   #    color="Year",
+   #    markers=True,
+   #    height=280,
+   #    title=f"Comparing Average Temperature Values June To August For {intEndYear} Against {intYear}"
+   # )
+
+   # plt.style.use("dark_background")
+   # fig.update_xaxes(type="category")
+   # fig.update_layout(xaxis_title="Day of Month", yaxis_title="Average Temperature", template="plotly_dark") 
+
+
+   # conContainerMainSub14.plotly_chart(fig, use_container_width=True)
+   # #show predicated june-august 2026 temperatures
+   # conContainerMainSub14.write(predictions)
+   # #show actual june-august 2026 temperatures
+   # conContainerMainSub14.write(dfTemp2["tavg"].values)   
 
 
    
    #show values in a plot
-   plt.figure(figsize=(24, 12))
+   # plt.figure(figsize=(24, 12))
 
-   plt.plot(
-      dfTemp["date"],
-      dfTemp["tavg"],
-   )
+   # plt.plot(
+   #    dfTemp["date"],
+   #    dfTemp["tavg"],
+   # )
 
-   plt.xlabel("Date")
-   plt.ylabel("Predicted Average Temperature")
-   plt.title(f"Predicted Average Temperature for 2026")
-   plt.style.use("dark_background")
+   # plt.xlabel("Date")
+   # plt.ylabel("Predicted Average Temperature")
+   # plt.title(f"Predicted Average Temperature for 2026")
+   # plt.style.use("dark_background")
 
-   conContainerMainSub14.pyplot(plt) #
+   # conContainerMainSub14.pyplot(plt) #
 
    #ordinary least sqaures regression
    #filter the dataframe to use only june to august
 
    #ols regression
-   ols_model = smf.ols(
-      formula="tavg ~ day + month + Year",
-      data=dfTemp
-   ).fit()
+   # ols_model = smf.ols(
+   #    formula="tavg ~ day + month + Year",
+   #    data=dfTemp
+   # ).fit()
 
-   #use ols summary html as looks better than the as_text option!
-   conContainerMainSub14.html( 
-      ols_model.summary().as_html(),
-   )
+   # #use ols summary html as looks better than the as_text option!
+   # conContainerMainSub14.html( 
+   #    ols_model.summary().as_html(),
+   # )
 
-   X = dfTemp[features]
-   y = dfTemp["tavg"]
+   # X = dfTemp[features]
+   # y = dfTemp["tavg"]
 
 
-   #add stratify=y ONLY if dealing with a class/category as this is a continuous variable which can have
-   #duplicates don't add!
-   X_train, X_test, y_train, y_test = train_test_split(
-      X, y, test_size=0.2, random_state=42
-   )
+   # #add stratify=y ONLY if dealing with a class/category as this is a continuous variable which can have
+   # #duplicates don't add!
+   # X_train, X_test, y_train, y_test = train_test_split(
+   #    X, y, test_size=0.2, random_state=42
+   # )
 
-   conContainerMainSub14.write(f"Training Rows: {len(X_train)}")    
-   conContainerMainSub14.write(f"Test Rows: {len(X_test)}")    
+   # conContainerMainSub14.write(f"Training Rows: {len(X_train)}")    
+   # conContainerMainSub14.write(f"Test Rows: {len(X_test)}")    
    
-    
+   #dfTemp3 = predictions.copy()
+
+   
+   # conContainerMainSub14.write("Predictions DataFrame")
+   # conContainerMainSub14.dataframe(dfTemp3)
+   # conContainerMainSub14.write("Validation DataFrame")
+   # conContainerMainSub14.dataframe(dfTemp2)
+   
+   # fig = px.line(
+   # predictions,
+   # x=predictions[0],
+   # #y="tavg",
+   # #color="Year",
+   # markers=True,
+   # height=280,
+   # title=f"Predicted Average Temperature Values June To August For {intEndYear} Against {intYear}"
+   # )
+
+   # plt.style.use("dark_background")
+   # fig.update_xaxes(type="category")
+   # fig.update_layout(xaxis_title="Day of Month", yaxis_title="Average Temperature", template="plotly_dark") 
+
+   # if intYear > intEndYear -3:
+   #    conContainerMainSub14.plotly_chart(fig, use_container_width=True)
+      
 #******tab 8*******   
  
    #create sub container for tab 8
